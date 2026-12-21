@@ -1,3 +1,7 @@
+import logging
+from fastapi import HTTPException
+from schemas import ReviewRequest, ReviewResult
+from reviewer import review_code
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -17,3 +21,13 @@ def root():
 @app.get("/health")
 def health():
     return {"status": "ok"}
+@app.post("/review", response_model=ReviewResult)
+def review(req: ReviewRequest):
+    try:
+        result = review_code(req.code, req.language)
+    except Exception:
+        logging.exception("LLM call failed")
+        raise HTTPException(status_code=502, detail="Review service failed. Try again.")
+    if result is None:
+        raise HTTPException(status_code=502, detail="Could not parse the review.")
+    return result
