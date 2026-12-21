@@ -26,3 +26,14 @@ class ReviewResult(BaseModel):
 class ReviewRequest(BaseModel):
     code: str = Field(min_length=1, max_length=10000)
     language: str = "python"
+
+class LinterFinding(BaseModel):
+    tool: str
+    line: int
+    severity: str
+    rule: str
+    message: str
+
+
+class ReviewResponse(ReviewResult):
+    linter_findings: list[LinterFinding]
